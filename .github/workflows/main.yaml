@@ -48,6 +48,7 @@ jobs:
             echo "SonarQube project created"
           else
             echo "SonarQube project already exists"
+          fi
           
 
       # 5. Build and analyze Java code
