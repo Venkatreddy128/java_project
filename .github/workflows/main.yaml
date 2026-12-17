@@ -43,16 +43,11 @@ jobs:
       - name: check jar file
         run: ls -lh target/*.jar
 
-      - name: Deploy JAR to Tomcat
-        env:
-          TOMCAT_USERNAME: ${{ secrets.TOMCAT_USERNAME }}
-          TOMCAT_PASSWORD: ${{ secrets.TOMCAT_PASSWORD }}
-          TOMCAT_URL: ${{ secrets.TOMCAT_URL }}
+      - name: Deploy WAR to Tomcat
         run: |
-          curl --fail -u "$TOMCAT_USERNAME:$TOMCAT_PASSWORD" \
-
-          
-            -T target/spring-petclinic-4.0.0-SNAPSHOT.jar \
-            "$TOMCAT_URL/deploy?path=/your-app&update=true"
+          curl --fail --show-error \
+            -u "${{ secrets.TOMCAT_USERNAME }}:${{ secrets.TOMCAT_PASSWORD }}" \
+            -T target/petclinic.war \
+            "http://${{ secrets.TOMCAT_HOST }}:8080/manager/text/deploy?path=/petclinic&update=true"
             
 
