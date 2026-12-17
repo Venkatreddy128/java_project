@@ -45,14 +45,18 @@ jobs:
 
       - name: Deploy WAR to Tomcat
         env:
-          TOMCAT_USERNAME: ${{ secrets.TOMCAT_USERNAME }}
-          TOMCAT_PASSWORD: ${{ secrets.TOMCAT_PASSWORD }}
-          TOMCAT_URL: ${{ secrets.TOMCAT_URL }}
-
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
         run: |
-            curl --fail --show-error \
-            -u "$TOMCAT_USERNAME:$TOMCAT_PASSWORD" \
-            -T target/spring-petclinic-4.0.0-SNAPSHOT.jar \
-            "$TOMCAT_URL"
+          mkdir -p ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2.pem
+          chmod 600 ~/.ssh/ec2.pem
+
+          scp -i ~/.ssh/ec2.pem target/*.war \
+          "$EC2_USER@$EC2_HOST:/tmp/app.war"
+
+          ssh -i ~/.ssh/ec2.pem "$EC2_USER@$EC2_HOST" \
+          'sudo mv /tmp/app.war /var/lib/tomcat/webapps/petclinic.war'
             
 
