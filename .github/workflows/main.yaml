@@ -50,6 +50,8 @@ jobs:
           TOMCAT_URL: ${{ secrets.TOMCAT_URL }}
         run: |
           curl --fail -u "$TOMCAT_USERNAME:$TOMCAT_PASSWORD" \
+
+          
             -T target/spring-petclinic-4.0.0-SNAPSHOT.jar \
             "$TOMCAT_URL/deploy?path=/your-app&update=true"
             
