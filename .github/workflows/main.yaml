@@ -61,3 +61,4 @@ jobs:
             -Dsonar.projectKey=spring-petclinic \
             -Dsonar.projectName=Spring-PetClinic \
             -Dsonar.qualitygate.wait=true
+
