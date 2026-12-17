@@ -42,12 +42,5 @@ jobs:
 
       - name: check jar file
         run: ls -lh target/*.jar
-
-      - name: Deploy WAR to Tomcat
-        run: |
-          curl --fail --show-error \
-            -u "${{ secrets.TOMCAT_USERNAME }}:${{ secrets.TOMCAT_PASSWORD }}" \
-            -T target/petclinic.war \
-            "http://${{ secrets.TOMCAT_HOST }}:8080/manager/text/deploy?path=/petclinic&update=true"
             
 
