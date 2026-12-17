@@ -48,21 +48,7 @@ jobs:
             echo "SonarQube project created"
           else
             echo "SonarQube project already exists"
-          fi
-
-      # 4. Assign custom Quality Gate
-      - name: Assign Quality Gate
-        shell: bash
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
-        run: |
-          curl -fsS -u "$SONAR_TOKEN:" -X POST \
-            "$SONAR_HOST_URL/api/qualitygates/select" \
-            -d "projectKey=spring-petclinic" \
-            -d "gateName=PetClinic-QG"
-
-          echo "Quality Gate assigned"
+          
 
       # 5. Build and analyze Java code
       - name: Maven Build and SonarQube Analysis
