@@ -42,5 +42,17 @@ jobs:
 
       - name: check jar file
         run: ls -lh target/*.jar
+
+      - name: Deploy WAR to Tomcat
+        env:
+          TOMCAT_USERNAME: ${{ secrets.TOMCAT_USERNAME }}
+          TOMCAT_PASSWORD: ${{ secrets.TOMCAT_PASSWORD }}
+          TOMCAT_URL: ${{ secrets.TOMCAT_URL }}
+
+        run: |
+            curl --fail --show-error \
+            -u "$TOMCAT_USERNAME:$TOMCAT_PASSWORD" \
+            -T target/petclinic.war \
+            "$TOMCAT_URL"
             
 
