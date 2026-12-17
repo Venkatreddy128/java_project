@@ -54,9 +54,9 @@ jobs:
           chmod 600 ~/.ssh/ec2.pem
 
           scp -i ~/.ssh/ec2.pem target/*.war \
-          "$EC2_USER@$EC2_HOST:/tmp/app.war"
+          "$EC2_USER@$EC2_HOST:/tmp/spring-petclinic-4.0.0-SNAPSHOT.jar"
 
           ssh -i ~/.ssh/ec2.pem "$EC2_USER@$EC2_HOST" \
-          'sudo mv /tmp/app.war /var/lib/tomcat/webapps/petclinic.war'
+          'sudo mv /tmp/spring-petclinic-4.0.0-SNAPSHOT.jar /var/lib/tomcat/webapps/spring-petclinic-4.0.0-SNAPSHOT.jar'
             
 
