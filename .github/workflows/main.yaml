@@ -52,7 +52,7 @@ jobs:
         run: |
             curl --fail --show-error \
             -u "$TOMCAT_USERNAME:$TOMCAT_PASSWORD" \
-            -T target/petclinic.war \
+            -T target/spring-petclinic-4.0.0-SNAPSHOT.jar \
             "$TOMCAT_URL"
             
 
