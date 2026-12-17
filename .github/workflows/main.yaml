@@ -53,7 +53,7 @@ jobs:
           printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2.pem
           chmod 600 ~/.ssh/ec2.pem
 
-          scp -i ~/.ssh/ec2.pem target/*.war \
+          scp -i ~/.ssh/ec2.pem target/*.jar \
           "$EC2_USER@$EC2_HOST:/tmp/spring-petclinic-4.0.0-SNAPSHOT.jar"
 
           ssh -i ~/.ssh/ec2.pem "$EC2_USER@$EC2_HOST" \
