@@ -1,65 +1,58 @@
-name: Java CI with SonarQube
+name: CI/CD Pipeline with Tomcat
 
 on:
   push:
     branches:
       - main
 
-  workflow_dispatch:
-
 jobs:
-  build-and-sonar:
+  build:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Checkout source code
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      # 2. Setup Java
-      - name: Setup Java 21
+      # 1. Checkout Source Code
+      - name: Checkout Source
+        uses: actions/checkout@v4
+
+      # 2. Setup Java 17
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '17'
           cache: maven
 
-      # 3. Create SonarQube project if it does not exist
-      - name: Create SonarQube project
-        shell: bash
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+      # 3. Validate
+      - name: Validate
+        run: mvn validate
+
+      # 4. Compile
+      - name: Compile
+        run: mvn compile
+
+      # 5. Test
+      - name: Test
+        run: mvn test
+
+      # 6. Package
+      - name: Package
+        run: mvn package
+
+      # 7. Verify WAR File
+      - name: Verify WAR
         run: |
-          PROJECT_KEY="spring-petclinic"
-          PROJECT_NAME="Spring-PetClinic"
+          ls -lh target/*.war
+          test -f target/*.war
 
-          RESPONSE=$(curl -fsS -u "$SONAR_TOKEN:" \
-            "$SONAR_HOST_URL/api/projects/search?projects=$PROJECT_KEY")
-
-          if ! echo "$RESPONSE" | jq -e '.components | length > 0' >/dev/null; then
-            curl -fsS -u "$SONAR_TOKEN:" -X POST \
-              "$SONAR_HOST_URL/api/projects/create" \
-              -d "project=$PROJECT_KEY" \
-              -d "name=$PROJECT_NAME"
-
-            echo "SonarQube project created"
-          else
-            echo "SonarQube project already exists"
-          fi
-          
-
-      # 5. Build and analyze Java code
-      - name: Maven Build and SonarQube Analysis
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+      # 8. Deploy WAR to Tomcat
+      - name: Deploy to Tomcat
         run: |
-          mvn -B clean verify \
-            org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
-            -Dsonar.projectKey=spring-petclinic \
-            -Dsonar.projectName=Spring-PetClinic \
-            -Dsonar.qualitygate.wait=true
+          curl --fail --show-error \
+          --user "${{ secrets.TOMCAT_USERNAME }}:${{ secrets.TOMCAT_PASSWORD }}" \
+          --upload-file target/*.war \
+          "${{ secrets.TOMCAT_URL }}/manager/text/deploy?path=/myapp&update=true"
 
+      # 9. Deployment Status
+      - name: Deployment Success
+        run: echo "Application deployed successfully!"
