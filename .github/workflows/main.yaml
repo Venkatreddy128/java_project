@@ -37,22 +37,35 @@ jobs:
 
       # 6. Package
       - name: Package
-        run: mvn package
+        run: mvn clean package
 
       # 7. Verify WAR File
       - name: Verify WAR
         run: |
-          ls -lh target/*.war
-          test -f target/*.war
+          echo "Checking generated WAR files..."
+          find . -type f -name "*.war" -print
+
+          WAR_FILE=$(find . -type f -path "*/target/*.war" ! -name "original-*" | head -n 1)
+
+          if [ -z "$WAR_FILE" ]; then
+            echo "ERROR: WAR file not generated!"
+            echo "Checking target directory..."
+            find . -type f \( -name "*.jar" -o -name "*.war" \)
+            exit 1
+          fi
+
+          echo "WAR file found: $WAR_FILE"
+          echo "WAR_FILE=$WAR_FILE" >> "$GITHUB_ENV"
 
       # 8. Deploy WAR to Tomcat
       - name: Deploy to Tomcat
         run: |
-          cp target/*.war ${{ secrets.TOMCAT_WEBAPPS }}/
+          cp "$WAR_FILE" ${{ secrets.TOMCAT_WEBAPPS }}/
+
           curl --fail --show-error \
-          --user "${{ secrets.TOMCAT_USERNAME }}:${{ secrets.TOMCAT_PASSWORD }}" \
-          --upload-file target/*.war \
-          "${{ secrets.TOMCAT_URL }}/manager/text/deploy?path=/myapp&update=true"
+            --user "${{ secrets.TOMCAT_USERNAME }}:${{ secrets.TOMCAT_PASSWORD }}" \
+            --upload-file "$WAR_FILE" \
+            "${{ secrets.TOMCAT_URL }}/manager/text/deploy?path=/myapp&update=true"
 
       # 9. Deployment Status
       - name: Deployment Success
