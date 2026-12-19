@@ -42,7 +42,7 @@ jobs:
       # 7. Verify WAR File
       - name: Verify WAR
         run: |
-          ls -lh target/*.war
+          ls -lh build/libs/*.war
           test -f target/*.war
 
       # 8. Deploy WAR to Tomcat
