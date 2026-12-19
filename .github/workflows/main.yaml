@@ -61,5 +61,5 @@ jobs:
             org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
             -Dsonar.projectKey=spring-petclinic \
             -Dsonar.projectName=Spring-PetClinic \
-            -Dsonar.qualitygate.wait
+            -Dsonar.qualitygate.wait=true
 
