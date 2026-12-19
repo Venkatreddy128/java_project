@@ -42,12 +42,13 @@ jobs:
       # 7. Verify WAR File
       - name: Verify WAR
         run: |
-          ls -lh build/libs/*.war
+          ls -lh target/*.war
           test -f target/*.war
 
       # 8. Deploy WAR to Tomcat
       - name: Deploy to Tomcat
         run: |
+          cp target/*.war ${{ secrets.TOMCAT_WEBAPPS }}/
           curl --fail --show-error \
           --user "${{ secrets.TOMCAT_USERNAME }}:${{ secrets.TOMCAT_PASSWORD }}" \
           --upload-file target/*.war \
