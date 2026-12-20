@@ -3,7 +3,7 @@ name: CI/CD Pipeline with Tomcat
 on:
   push:
     branches:
-      - main
+      - master
 
 jobs:
   build:
@@ -44,16 +44,14 @@ jobs:
         run: |
           ls -lh target/*.war
           test -f target/*.war
-
-      # 8. Deploy WAR to Tomcat
+      # Deploy WAR to Tomcat using Manager API
       - name: Deploy to Tomcat
+        env:
+          TOMCAT_URL: ${{ secrets.TOMCAT_URL }}
+          TOMCAT_USERNAME: ${{ secrets.TOMCAT_USERNAME }}
+          TOMCAT_PASSWORD: ${{ secrets.TOMCAT_PASSWORD }}
         run: |
-        
           curl --fail --show-error \
-            --user "${{ secrets.TOMCAT_USERNAME }}:${{ secrets.TOMCAT_PASSWORD }}" \
-            --upload-file "$WAR_FILE" \
-            "${{ secrets.TOMCAT_URL }}/manager/text/deploy?path=/myapp&update=true"
-
-      # 9. Deployment Status
-      - name: Deployment Success
-        run: echo "Application deployed successfully!"
+            --user "${TOMCAT_USERNAME}:${TOMCAT_PASSWORD}" \
+            --upload-file target/*.war \
+            "${TOMCAT_URL}/manager/text/deploy?path=/myapp&update=true"
